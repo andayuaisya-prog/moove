@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <div><span class="muted">{{ 'Pengelola ruang' if session.peran == 'admin' else 'Mahasiswa' }}</span><h1>Halo, {{ session.nama }}</h1></div>
+  <span class="logo sm" style="color:#fff">m<b></b><b></b>ve</span>
+</div>
+{% if session.peran == 'admin' %}
+<div class="stats">
+  <div class="stat">Total ruang<strong>{{ s.total }}</strong></div>
+  <div class="stat w">Menunggu persetujuan<strong>{{ s.menunggu }}</strong></div>
+  <div class="stat g">Ruang tersedia<strong>{{ s.tersedia }}</strong></div>
+  <div class="stat r">Ruang maintenance<strong>{{ s.total - s.tersedia }}</strong></div>
+</div>
+<h2>Permintaan terbaru</h2>
+<div class="list">{% for r in terbaru %}
+<div class="card item"><div><strong>{{ r.keperluan }}</strong><br><span class="muted">{{ r.nama_ruang }} · {{ r.tanggal_penggunaan|tgl }} · {{ r.jam_mulai|jam }}–{{ r.jam_selesai|jam }}</span></div>
+<span class="badge {{ r.status_reservasi|lower }}">{{ r.status_reservasi }}</span></div>
+{% else %}<p class="muted">Belum ada permintaan reservasi.</p>{% endfor %}</div>
+<a class="btn" href="{{ url_for('reservasi') }}">Periksa permintaan</a>
+{% else %}
+<p class="muted" style="margin-top:14px">Cari dan ajukan penggunaan ruang kelas.</p>
+<div class="list">
+<a class="card item" href="{{ url_for('ruang') }}" style="text-decoration:none;color:inherit"><strong>Cari ruang kosong</strong><span class="muted">Pilih tanggal dan jam</span></a>
+<a class="card item" href="{{ url_for('reservasi') }}" style="text-decoration:none;color:inherit"><strong>Ajukan reservasi</strong><span class="muted">Isi formulir</span></a>
+<a class="card item" href="{{ url_for('reservasi') }}" style="text-decoration:none;color:inherit"><strong>Status reservasi</strong><span class="badge menunggu">{{ s.menunggu }} menunggu</span></a>
+</div>
+{% endif %}
+{% endblock %}

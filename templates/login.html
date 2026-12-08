@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Masuk · m00ve{% endblock %}
+{% block content %}
+<div class="center" style="margin-top:40px">
+  <span class="logo">m<b></b><b></b>ve</span>
+  <p class="pill" style="margin-top:14px">Sistem Reservasi Ruang Kelas FMIPA UNRAM</p>
+</div>
+<form method="POST" class="card" style="margin-top:28px">
+  <div class="seg">
+    <label><input type="radio" name="peran" value="mahasiswa" checked> Mahasiswa</label>
+    <label><input type="radio" name="peran" value="admin"> Admin</label>
+  </div>
+  <label for="ident" id="lbl">NIM</label>
+  <input id="ident" name="ident" required autocomplete="username">
+  <label for="pw">Kata sandi</label>
+  <input id="pw" name="password" type="password" required autocomplete="current-password">
+  <button class="btn" type="submit">Masuk</button>
+</form>
+<script>
+document.querySelectorAll('[name=peran]').forEach(r => r.addEventListener('change', () => {
+  if (r.checked) document.getElementById('lbl').textContent = r.value === 'admin' ? 'Email' : 'NIM';
+}));
+</script>
+{% endblock %}

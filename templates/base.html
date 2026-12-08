@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}m00ve{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if session.peran %}
+{% set ep = request.endpoint %}
+<header class="topbar"><div class="bar">
+  <a class="brand logo sm" href="{{ url_for('dashboard') }}" aria-label="m00ve, ke beranda">m<b></b><b></b>ve</a>
+  <button class="burger" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  <nav class="menu" id="menu">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep == 'dashboard' }}">Beranda</a>
+    <a href="{{ url_for('ruang') }}" class="{{ 'on' if ep == 'ruang' }}">{{ 'Ruang' if session.peran == 'admin' else 'Cari ruang' }}</a>
+    <a href="{{ url_for('reservasi') }}" class="{{ 'on' if ep == 'reservasi' }}">Reservasi</a>
+    <a href="{{ url_for('jadwal') }}" class="{{ 'on' if ep == 'jadwal' }}">Jadwal</a>
+    <a href="#" id="btn-keluar">Keluar</a>
+  </nav>
+</div></header>
+{% endif %}
+<main class="app">
+{% with messages = get_flashed_messages(with_categories=true) %}{% for c, m in messages %}<div class="alert {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main>
+{% if session.peran %}
+<dialog id="dlg-keluar">
+  <h3>Keluar dari akun?</h3>
+  <p class="muted">Kamu perlu masuk lagi untuk memakai m00ve.</p>
+  <div class="actions">
+    <button class="btn out" type="button" id="tidak">Tidak</button>
+    <a class="btn" href="{{ url_for('logout') }}">Ya, keluar</a>
+  </div>
+</dialog>
+<script>
+const d = document.getElementById('dlg-keluar');
+const menu = document.getElementById('menu'), burger = document.querySelector('.burger');
+function setMenu(open) {
+  menu.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+  burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+}
+burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+document.getElementById('btn-keluar').addEventListener('click', e => { e.preventDefault(); setMenu(false); d.showModal(); });
+document.getElementById('tidak').addEventListener('click', () => d.close());
+d.addEventListener('click', e => { if (e.target === d) d.close(); });
+</script>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Jadwal · m00ve{% endblock %}
+{% block content %}
+<h1>Jadwal penggunaan</h1>
+<form method="GET" class="card"><label>Tanggal<input type="date" name="tanggal" value="{{ tanggal }}" onchange="this.form.submit()"></label></form>
+<h2>Jadwal kuliah</h2>
+<div class="list">{% for j in kuliah %}
+<div class="card item"><div><strong>{{ j.mata_kuliah }}</strong><br><span class="muted">{{ j.nama_ruang }} · {{ j.jam_mulai|jam }}–{{ j.jam_selesai|jam }}<br>{{ j.prodi }} kelas {{ j.kelas }} · {{ j.dosen }}</span></div>
+{% if session.peran == 'admin' %}<form method="POST" action="{{ url_for('jadwal_hapus', id_j=j.id_jadwal_kuliah) }}" onsubmit="return confirm('Hapus jadwal ini?');">
+<input type="hidden" name="tanggal" value="{{ tanggal }}"><button class="btn sm out" type="submit">Hapus</button></form>{% endif %}</div>
+{% else %}<p class="muted">Tidak ada jadwal kuliah pada tanggal ini.</p>{% endfor %}</div>
+<h2>Reservasi disetujui</h2>
+<div class="list">{% for v in res %}
+<div class="card"><strong>{{ v.keperluan }}</strong><br><span class="muted">{{ v.nama_ruang }} · {{ v.jam_mulai|jam }}–{{ v.jam_selesai|jam }} · {{ v.pemohon }}</span></div>
+{% else %}<p class="muted">Tidak ada reservasi disetujui pada tanggal ini.</p>{% endfor %}</div>
+{% if session.peran == 'admin' %}
+<details class="card" style="margin-top:18px"><summary>Tambah jadwal kuliah</summary>
+<form method="POST" action="{{ url_for('jadwal_tambah') }}">
+  <label>Ruang<select name="id_ruang" required>{% for r in ruang %}<option value="{{ r.id_ruang }}">{{ r.nama_ruang }}</option>{% endfor %}</select></label>
+  <div class="row"><label>Prodi<input name="prodi" required></label><label>Kelas<input name="kelas" required></label></div>
+  <label>Mata kuliah<input name="mata_kuliah" required></label>
+  <label>Dosen<input name="dosen" required></label>
+  <label>Tanggal<input type="date" name="tanggal" value="{{ tanggal }}" required></label>
+  <div class="row">
+    <label>Jam mulai<select name="jam_mulai">{% for j in jam %}<option>{{ j }}</option>{% endfor %}</select></label>
+    <label>Jam selesai<select name="jam_selesai">{% for j in jam %}<option>{{ j }}</option>{% endfor %}</select></label></div>
+  <button class="btn" type="submit">Simpan jadwal</button>
+</form></details>
+{% endif %}
+{% endblock %}

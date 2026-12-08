@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Ruang · m00ve{% endblock %}
+{% block content %}
+{% if session.peran == 'admin' %}
+<h1>Data ruang</h1>
+<details class="card"><summary>Tambah ruang</summary>
+<form method="POST" action="{{ url_for('ruang_tambah') }}">
+  <label>Nama ruang<input name="nama_ruang" required placeholder="R.105"></label>
+  <div class="row"><label>Gedung<input name="gedung" required placeholder="Gedung A"></label>
+  <label>Kapasitas<input name="kapasitas" type="number" min="1" required></label></div>
+  <label>Fasilitas<input name="fasilitas" placeholder="Proyektor, AC"></label>
+  <button class="btn" type="submit">Simpan ruang</button>
+</form></details>
+<div class="list">{% for r in data %}
+<div class="card">
+  <div class="item"><div><strong>{{ r.nama_ruang }}</strong><br><span class="muted">{{ r.gedung }} · kapasitas {{ r.kapasitas }}<br>{{ r.fasilitas }}</span></div>
+  <span class="badge {{ r.status_ruang|lower }}">{{ r.status_ruang }}</span></div>
+  <div class="actions">
+    <form method="POST" action="{{ url_for('ruang_status', id_ruang=r.id_ruang) }}" class="inline">
+      <input type="hidden" name="status_ruang" value="{{ 'Maintenance' if r.status_ruang == 'Tersedia' else 'Tersedia' }}">
+      <button class="btn sm blue" type="submit">{{ 'Set maintenance' if r.status_ruang == 'Tersedia' else 'Set tersedia' }}</button></form>
+    <form method="POST" action="{{ url_for('ruang_hapus', id_ruang=r.id_ruang) }}" class="inline" onsubmit="return confirm('Hapus ruang ini?');">
+      <button class="btn sm out" type="submit">Hapus</button></form>
+  </div>
+</div>
+{% else %}<p class="muted">Belum ada ruang. Tambahkan ruang pertama di atas.</p>{% endfor %}</div>
+{% else %}
+<h1>Cari ruang</h1>
+<form method="GET" class="card">
+  <label>Tanggal<input type="date" name="tanggal" value="{{ f.tanggal or today }}" min="{{ today }}" required></label>
+  <div class="row">
+    <label>Jam mulai<select name="mulai">{% for j in jam %}<option {{ 'selected' if j == (f.mulai or '08:00') }}>{{ j }}</option>{% endfor %}</select></label>
+    <label>Jam selesai<select name="selesai">{% for j in jam %}<option {{ 'selected' if j == (f.selesai or '10:00') }}>{{ j }}</option>{% endfor %}</select></label>
+  </div>
+  <button class="btn" type="submit">Cari</button>
+</form>
+{% if hasil is not none %}
+<h2>{{ hasil|length }} ruang tersedia</h2>
+<div class="list">{% for r in hasil %}
+<div class="card item"><div><strong>{{ r.nama_ruang }}</strong><br><span class="muted">{{ r.gedung }} · kapasitas {{ r.kapasitas }}<br>{{ r.fasilitas }}</span></div>
+<a class="btn sm" href="{{ url_for('reservasi', ruang_id=r.id_ruang, tanggal=f.tanggal, mulai=f.mulai, selesai=f.selesai) }}">Pilih</a></div>
+{% else %}<p class="muted">Tidak ada ruang kosong pada waktu itu. Coba ubah jam atau tanggal.</p>{% endfor %}</div>
+{% endif %}
+{% endif %}
+{% endblock %}

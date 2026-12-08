@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Reservasi · m00ve{% endblock %}
+{% block content %}
+{% if form %}
+<h1>Form reservasi</h1>
+<form method="POST" action="{{ url_for('ajukan') }}" class="card">
+  <label>Ruang<select name="id_ruang" required><option value="">Pilih ruang</option>
+    {% for r in form.ruang %}<option value="{{ r.id_ruang }}" {{ 'selected' if form.ruang_id == r.id_ruang|string }}>{{ r.nama_ruang }} · {{ r.gedung }} (maks {{ r.kapasitas }})</option>{% endfor %}</select></label>
+  <label>Tanggal<input type="date" name="tanggal" value="{{ form.tanggal or today }}" min="{{ today }}" required></label>
+  <div class="row">
+    <label>Jam mulai<select name="jam_mulai">{% for j in jam %}<option {{ 'selected' if j == (form.mulai or '08:00') }}>{{ j }}</option>{% endfor %}</select></label>
+    <label>Jam selesai<select name="jam_selesai">{% for j in jam %}<option {{ 'selected' if j == (form.selesai or '10:00') }}>{{ j }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Keperluan<input name="keperluan" maxlength="150"></label>
+  <label>Jumlah peserta<input name="jumlah_peserta" type="number" min="1" required></label>
+  <button class="btn" type="submit">Ajukan reservasi</button>
+</form>
+<h2>Reservasi saya</h2>
+{% else %}<h1>Permintaan reservasi</h1>{% endif %}
+<div class="tabs">{% for s in statuses %}<a href="{{ url_for('reservasi', status=s) }}" class="{{ 'on' if s == status }}">{{ s }}</a>{% endfor %}</div>
+<div class="list">{% for r in data %}
+<div class="card">
+  <div class="item"><div><strong>{{ r.keperluan }}</strong><br>
+    <span class="muted">{{ r.nama_ruang }} · {{ r.gedung }}<br>{{ r.tanggal_penggunaan|tgl }} · {{ r.jam_mulai|jam }}–{{ r.jam_selesai|jam }} · {{ r.jumlah_peserta }} peserta
+    {% if session.peran == 'admin' %}<br>Oleh {{ r.pemohon }} ({{ r.nim or '-' }}){% endif %}
+    {% if r.catatan %}<br>Catatan: {{ r.catatan }}{% endif %}</span></div>
+  <span class="badge {{ r.status_reservasi|lower }}">{{ r.status_reservasi }}</span></div>
+  {% if session.peran == 'admin' and r.status_reservasi == 'Menunggu' %}
+  <form method="POST" action="{{ url_for('putuskan', id_res=r.id_reservasi) }}">
+    <input name="catatan" placeholder="Catatan (opsional)" style="margin-top:10px">
+    <div class="actions"><button class="btn out" name="aksi" value="Ditolak" type="submit">Tolak</button>
+    <button class="btn" name="aksi" value="Disetujui" type="submit">Setujui</button></div>
+  </form>{% endif %}
+</div>
+{% else %}<p class="muted">Belum ada reservasi berstatus {{ status|lower }}.</p>{% endfor %}</div>
+{% endblock %}
